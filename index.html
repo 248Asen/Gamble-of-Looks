@@ -48,6 +48,7 @@
   .case-card.silber { border-top: 3px solid #9ca3af; }
   .case-card.gold { border-top: 3px solid #f59e0b; }
   .case-card.diamond { border-top: 3px solid #06b6d4; box-shadow: 0 0 20px rgba(6,182,212,0.2); }
+  .case-card.true { border-top: 3px solid #ec4899; box-shadow: 0 0 30px rgba(236,72,153,0.3); background: linear-gradient(180deg, rgba(236,72,153,0.1), rgba(255,255,255,0.02)); }
   .case-icon { font-size: 2.5rem; text-align: center; }
   .case-name { text-align: center; font-weight: bold; font-size: 1.05rem; }
   .case-price { text-align: center; color: #fbbf24; font-weight: bold; font-size: 1.15rem; }
@@ -57,6 +58,7 @@
   .drop-legend { display:flex; justify-content:space-between; font-size:0.7rem; gap:4px; }
   .drop-legend span { flex: 1; text-align: center; }
   .open-btn { padding: 14px; border: none; border-radius: 10px; background: linear-gradient(135deg, #f59e0b, #d97706); color: #1a1a2e; font-weight: bold; font-size: 1rem; margin-top: auto; width: 100%; }
+  .open-btn.true-btn { background: linear-gradient(135deg, #ec4899, #be185d); color: #fff; }
   .open-btn:disabled { opacity: 0.5; }
 
   .roulette-viewport { width: 100%; max-width: 700px; height: 190px; overflow: hidden; position: relative; margin: 0 auto 20px; background: rgba(0,0,0,0.4); border: 1px solid rgba(255,255,255,0.1); border-radius: 14px; }
@@ -124,6 +126,15 @@
   .math-btn:active { background: #4b5563; }
 
   /* --- OTHER TABS --- */
+  .avatar-container { background: rgba(0,0,0,0.4); border: 2px solid #a855f7; border-radius: 16px; padding: 20px; text-align: center; margin-bottom: 24px; position: relative; overflow: hidden; box-shadow: 0 0 30px rgba(168,85,247,0.2); }
+  .avatar-face { font-size: 6rem; margin-bottom: 10px; filter: drop-shadow(0 0 20px rgba(255,255,255,0.2)); }
+  .avatar-title { font-size: 1.4rem; font-weight: bold; color: #d8b4fe; margin-bottom: 4px; }
+  .avatar-sub { font-size: 0.9rem; color: #9ca3af; margin-bottom: 16px; }
+  
+  .upgrade-box { background: rgba(255,255,255,0.05); border: 1px solid #fbbf24; border-radius: 12px; padding: 16px; text-align: center; margin-bottom: 24px; }
+  .upgrade-btn { width: 100%; padding: 14px; border: none; border-radius: 8px; background: linear-gradient(135deg, #fbbf24, #d97706); color: #1a1a2e; font-weight: bold; font-size: 1.1rem; margin-top: 10px; box-shadow: 0 0 20px rgba(245,158,11,0.3); }
+  .upgrade-btn:disabled { background: rgba(255,255,255,0.1); color: #6b7280; box-shadow: none; }
+
   .best-draw { background: linear-gradient(135deg, var(--c, #6b7280) 22, #0f0f1e); border: 1px solid var(--c, #374151); border-radius: 14px; padding: 20px; margin-bottom: 24px; }
   .best-draw.legendary { box-shadow: 0 0 30px rgba(245,158,11,0.25); }
   .best-label { font-size: 0.7rem; text-transform: uppercase; letter-spacing: 2px; color: #9ca3af; margin-bottom: 12px; font-weight: bold; }
@@ -309,7 +320,7 @@
     <button class="tab active" data-tab="gamble">🎰 Gambling</button>
     <button class="tab" data-tab="psl">🧬 PSL</button>
     <button class="tab" data-tab="charakter">👤 Charakter</button>
-    <button class="tab" data-tab="sammlung">📚 Sammlung <span class="badge" id="colBadge">0/200</span></button>
+    <button class="tab" data-tab="sammlung">📚 Sammlung <span class="badge" id="colBadge">0/205</span></button>
     <button class="tab" data-tab="welt">🌍 Welt</button>
     <button class="tab" data-tab="inventar">🎒 Inventar <span class="badge" id="invBadge">0</span></button>
     <button class="tab" data-tab="erfolge">🏆 Erfolge <span class="badge" id="achBadge">0/12</span></button>
@@ -370,6 +381,20 @@
 
   <!-- CHARAKTER TAB -->
   <section class="tab-content" data-content="charakter">
+    <!-- NEU: VISUELLER CHARAKTER & UPGRADE -->
+    <div class="avatar-container">
+      <div class="avatar-face" id="avatarFace">🗿</div>
+      <div class="avatar-title" id="avatarTitle">Dein Look</div>
+      <div class="avatar-sub" id="avatarSub">Ziehe Features, um dein Aussehen zu verbessern.</div>
+    </div>
+
+    <div class="upgrade-box">
+      <div style="font-size:1.1rem; font-weight:bold; color:#fbbf24; margin-bottom:8px;">🧬 PSL UPGRADE</div>
+      <div style="font-size:0.85rem; color:#9ca3af; margin-bottom:12px;">Kaufe dir +5.000 PSL XP für 50.000 Coins!</div>
+      <button class="upgrade-btn" id="pslUpgradeBtn">Upgrade Kaufen (50.000 🪙)</button>
+    </div>
+    <!-- ENDE NEU -->
+
     <div class="best-draw" id="bestDraw"></div>
     <h2 class="section-title">👤 Dein aktueller Look <span class="count" id="charCount"></span></h2>
     <div class="char-grid" id="charGrid"></div>
@@ -402,7 +427,7 @@
 </div>
 
 <script>
-const SAVE_KEY = 'looksmaxxing_save_v5';
+const SAVE_KEY = 'looksmaxxing_save_v6';
 
 const RAR_COLOR = { common:'#9ca3af', uncommon:'#22c55e', rare:'#3b82f6', epic:'#a855f7', legendary:'#f59e0b' };
 const RAR_NAME = { common:'Common', uncommon:'Uncommon', rare:'Rare', epic:'Epic', legendary:'Legendary ✨' };
@@ -419,6 +444,7 @@ const LUCKY_PENALTY = 100;
 const LUCK_MULTIPLIER_CHANCE = 0.20;
 const LUCK_VALUES = [2, 3, 5, 8, 10, 20];
 
+// 41 Kategorien x 5 Tiers = 205 Items (Looksmaxxer hinzugefügt)
 const CAT = {
   groesse: { n:'Körpergröße', e:'📏', t:['1,72 m','1,78 m','1,84 m','1,88 m','1,95 m'] },
   augenfarbe: { n:'Augenfarbe', e:'👁️', t:['Braun','Haselnuss','Grün','Eisblau','Stechend Blau'] },
@@ -459,17 +485,19 @@ const CAT = {
   stimme: { n:'Stimme', e:'🎤', t:['Fistelig','Normal','Tief','Sehr tief','Barry White'] },
   ausstrahlung: { n:'Ausstrahlung', e:'✨', t:['Unsichtbar','Normal','Präsent','Charismatisch','Magnetisch'] },
   charisma: { n:'Charisma', e:'🎭', t:['Langweilig','Normal','Interessant','Fesselnd','Cult Leader'] },
-  style: { n:'Style', e:'👔', t:['Unkoordiniert','Basic','Gut','Stylisch','GQ Cover'] }
+  style: { n:'Style', e:'👔', t:['Unkoordiniert','Basic','Gut','Stylisch','GQ Cover'] },
+  looksmaxxer: { n:'Looksmaxxer', e:'👤', t:['Vmogsu (Gibt +10% Coins)','Zeta (Gibt +20% Glück)','Hullo (Gibt +1.5x Luck)','Clavicular (Gibt +25% Sell)','Marlon (Aura & +50% XP)'] }
 };
 const CAT_KEYS = Object.keys(CAT);
-const TOTAL_ITEMS = CAT_KEYS.length * 5;
+const TOTAL_ITEMS = CAT_KEYS.length * 5; // 205
 
 const CASES = {
   free: { name:'Free Chest', emoji:'🎁', price:0, cls:'free', weights:{ common:80, uncommon:15, rare:4, epic:0.9, legendary:0.1 } },
   bronze: { name:'Bronze Case', emoji:'📦', price:100, cls:'bronze', weights:{ common:70, uncommon:22, rare:7, epic:0.9, legendary:0.1 } },
   silber: { name:'Silber Case', emoji:'🥈', price:500, cls:'silber', weights:{ common:40, uncommon:35, rare:18, epic:6, legendary:1 } },
   gold: { name:'Gold Case', emoji:'💎', price:1000, cls:'gold', weights:{ common:15, uncommon:30, rare:30, epic:20, legendary:5 } },
-  diamond: { name:'Diamond Case', emoji:'💠', price:1500, cls:'diamond', weights:{ common:0, uncommon:10, rare:35, epic:40, legendary:15 } }
+  diamond: { name:'Diamond Case', emoji:'💠', price:1500, cls:'diamond', weights:{ common:0, uncommon:0, rare:0, epic:60, legendary:40 } },
+  true: { name:'True Chest', emoji:'🌟', price:5000, cls:'true', weights:{ common:0, uncommon:0, rare:0, epic:0, legendary:100 } }
 };
 
 const WORLDS = [
@@ -513,7 +541,7 @@ const ACHIEVEMENTS = [
   { id:'first_legend', name:'Legendär', emoji:'🌟', desc:'Ziehe dein erstes Legendary Item', check: s => !!s.stats.firstLegendary },
   { id:'gambler_100', name:'Gambler', emoji:'🎰', desc:'Öffne 100 Kisten', check: s => s.stats.totalDraws >= 100 },
   { id:'mystery', name:'Mystery Hunter', emoji:'🎁', desc:'Ziehe dein erstes Mystery Item', check: s => !!s.stats.firstMystery },
-  { id:'collector', name:'Sammler', emoji:'📚', desc:'Sammle alle 200 Items', check: s => countSeen() >= TOTAL_ITEMS },
+  { id:'collector', name:'Sammler', emoji:'📚', desc:'Sammle alle 205 Items', check: s => countSeen() >= TOTAL_ITEMS },
   { id:'mtn', name:'Normie', emoji:'😌', desc:'Erreiche MTN (PSL 4.5)', check: s => getPslTierIndex() >= 6 },
   { id:'chad', name:'Chad Status', emoji:'👑', desc:'Erreiche Chad (PSL 6.5)', check: s => getPslTierIndex() >= 12 },
   { id:'adam_lite', name:'Adam Lite', emoji:'💎', desc:'Erreiche Adam Lite (PSL 7.0)', check: s => getPslTierIndex() >= 13 },
@@ -683,7 +711,7 @@ function renderCases() {
         <span style="color:var(--common)">${w.common}%</span><span style="color:var(--uncommon)">${w.uncommon}%</span>
         <span style="color:var(--rare)">${w.rare}%</span><span style="color:var(--epic)">${w.epic}%</span><span style="color:var(--legendary)">${w.legendary}%</span>
       </div>
-      <button class="open-btn" data-case="${key}">Öffnen</button>`;
+      <button class="open-btn ${c.cls === 'true' ? 'true-btn' : ''}" data-case="${key}">Öffnen</button>`;
     container.appendChild(card);
   }
 }
@@ -1030,6 +1058,42 @@ function startReaction() {
 
 function renderCharacter(highlightCat=null) {
   const equipped = getEquipped(); let filled = 0;
+  
+  // Avatar Update
+  const faceEq = equipped['jawline'] || equipped['augenform'] || equipped['gesicht'] || equipped['gesichtsform'];
+  const bodyEq = equipped['statur'] || equipped['muskelmasse'] || equipped['koerperfett'];
+  const looksmaxxerEq = equipped['looksmaxxer'];
+  
+  let faceEmoji = '🗿';
+  let title = 'Durchschnitts Typ';
+  
+  if (looksmaxxerEq) {
+      if (looksmaxxerEq.rarity === 'legendary') { faceEmoji = '👑'; title = 'Marlon (God Tier Aura)'; }
+      else if (looksmaxxerEq.rarity === 'epic') { faceEmoji = '🔥'; title = 'Clavicular (Elite Look)'; }
+      else if (looksmaxxerEq.rarity === 'rare') { faceEmoji = '😎'; title = 'Hullo (Stylisch)'; }
+      else if (looksmaxxerEq.rarity === 'uncommon') { faceEmoji = '✨'; title = 'Zeta (Aufsteiger)'; }
+      else if (looksmaxxerEq.rarity === 'common') { faceEmoji = '🙂'; title = 'Vmogsu (Normie)'; }
+  } else if (faceEq && faceEq.rarity === 'legendary') {
+      faceEmoji = '🧬';
+      title = 'True Adam Model';
+  } else if (faceEq && faceEq.rarity === 'epic') {
+      faceEmoji = '💎';
+      title = 'Chadlite Model';
+  }
+
+  document.getElementById('avatarFace').textContent = faceEmoji;
+  document.getElementById('avatarTitle').textContent = title;
+  
+  let subText = '';
+  if (equipped['groesse']) subText += `📏 ${equipped['groesse'].name} | `;
+  if (equipped['jawline']) subText += `🗿 ${equipped['jawline'].name} | `;
+  if (equipped['augenfarbe']) subText += `👁️ ${equipped['augenfarbe'].name}`;
+  if (looksmaxxerEq) {
+      subText += `<br><br><span style="color:#fbbf24">⭐ Looksmaxxer Buff: ${looksmaxxerEq.name}</span>`;
+  }
+  document.getElementById('avatarSub').innerHTML = subText || 'Ziehe Features, um dein Aussehen zu verbessern.';
+
+  // Grid Update
   document.getElementById('charGrid').innerHTML = CAT_KEYS.map(k => {
     const cat = CAT[k]; const eq = equipped[k]; if (eq) filled++;
     const color = eq ? RAR_COLOR[eq.rarity] : 'rgba(255,255,255,0.1)'; const tint = eq ? `${RAR_COLOR[eq.rarity]}15` : 'transparent';
@@ -1037,7 +1101,18 @@ function renderCharacter(highlightCat=null) {
     return `<div class="char-card ${eq?'filled':'empty'}${upgraded}" style="--c:${color};--c-tint:${tint}"><div class="char-head"><span class="char-emoji">${cat.e}</span><span class="char-cat">${cat.n}</span></div><div class="char-val">${eq ? eq.name : '—'}</div>${eq ? `<div class="char-rar">${RAR_NAME[eq.rarity]}</div>` : ''}</div>`;
   }).join('');
   document.getElementById('charCount').textContent = `(${filled}/${CAT_KEYS.length})`;
+
+  // Upgrade Button Check
+  const upBtn = document.getElementById('pslUpgradeBtn');
+  if (state.coins >= 50000) {
+      upBtn.disabled = false;
+      upBtn.textContent = "Upgrade Kaufen (50.000 🪙)";
+  } else {
+      upBtn.disabled = true;
+      upBtn.textContent = `Zu wenig Coins (${state.coins.toLocaleString('de-DE')}/50.000)`;
+  }
 }
+
 function renderBestDraw() {
   const box = document.getElementById('bestDraw');
   if (!state.bestDraw) {
@@ -1307,6 +1382,29 @@ async function executeSpinSequence() {
 
 function processItemResult(winner) {
   const isDuplicate = !!state.collection[winner.category]?.[winner.rarity];
+  
+  // NEU: True Chest Duplikat Logik
+  if (activeCaseType === 'true' && isDuplicate) {
+      // Zeige Lösch-Nachricht, ohne es ins Inventar zu legen
+      const panel = document.getElementById('resultPanel');
+      const color = RAR_COLOR[winner.rarity];
+      panel.className = 'result-panel show';
+      panel.style.background = `linear-gradient(135deg, ${color}22, ${color}11)`; panel.style.borderColor = color; panel.style.color = color;
+      panel.innerHTML = `<div class="result-emoji">💥</div><div class="result-name" style="color:#ef4444">Duplikat!</div><div class="result-rarity" style="color:#9ca3af">Wurde gelöscht</div>`;
+      
+      showToast(`💥 Duplikat aus True Chest gelöscht!`, 'bad');
+      screenFlash(true);
+      
+      // Keine Coins, kein Inventar. Nur XP.
+      let xp = DRAW_XP[winner.rarity];
+      const badgeRect = document.getElementById('pslBadge').getBoundingClientRect();
+      addPslXP(xp, badgeRect.left + badgeRect.width/2 - 30, badgeRect.top + badgeRect.height/2);
+      
+      isSpinning = false;
+      document.querySelectorAll('.open-btn, .free-open-btn').forEach(b => b.disabled = false);
+      return; // Wichtig: Hier abbrechen!
+  }
+
   if (!state.collection[winner.category]) state.collection[winner.category] = {}; 
   state.collection[winner.category][winner.rarity] = true;
   
@@ -1337,8 +1435,14 @@ function processItemResult(winner) {
   if (winner.isMystery) xp *= 2;
   if (accumulatedLuck > 0) xp += (accumulatedLuck * 5);
   
+  // Looksmaxxer Buffs anwenden
+  const lookEq = equippedBefore['looksmaxxer'];
+  if (lookEq) {
+      if (lookEq.rarity === 'legendary') xp *= 1.5; // Marlon: +50% XP
+  }
+
   const badgeRect = document.getElementById('pslBadge').getBoundingClientRect();
-  addPslXP(xp, badgeRect.left + badgeRect.width/2 - 30, badgeRect.top + badgeRect.height/2);
+  addPslXP(Math.floor(xp), badgeRect.left + badgeRect.width/2 - 30, badgeRect.top + badgeRect.height/2);
   
   updateAll(); saveState(); 
   if (isUpgrade) renderCharacter(winner.category);
@@ -1422,38 +1526,27 @@ function doPrestige() {
 
 // --- ADMIN CODE LOGIC ---
 function activateAdminCode() {
-  // 1. 1 Million Coins
   state.coins = 1000000;
-  
-  // 2. Maximale Rebirths (Letzte Welt)
   state.rebirths = 150;
-  
-  // 3. True Adam (Model, unendlich Rizz)
   state.pslXP = 15000;
   
-  // 4. Alle Items in der Sammlung freischalten
   for (const cat of CAT_KEYS) {
       if (!state.collection[cat]) state.collection[cat] = {};
       RAR_TIERS.forEach(rar => state.collection[cat][rar] = true);
   }
 
-  // 5. Beste Features (Legendary) im Inventar ausrüsten
-  state.inventory = []; // Altes Inventar leeren, um Platz zu machen
+  state.inventory = []; 
   for (const cat of CAT_KEYS) {
       const item = makeItem('legendary', cat, false);
       item.id = state.nextId++;
-      item.isDuplicate = true; // Damit beim Verkauf der PSL nicht sinkt
+      item.isDuplicate = true;
       state.inventory.push(item);
   }
 
-  // 6. Beste Ziehung updaten
   state.bestDraw = makeItem('legendary', CAT_KEYS[0], false);
   state.bestDraw.id = state.nextId++;
-
-  // 7. Alle Erfolge freischalten
   ACHIEVEMENTS.forEach(ach => state.achievements[ach.id] = true);
 
-  // 8. UI Updaten und Effekte
   updateAll();
   saveState();
   
@@ -1474,6 +1567,16 @@ document.addEventListener('pointerdown', (e) => {
   if (sb && sb.dataset.id) { sellItem(sb.dataset.id); return; }
   
   if (e.target.closest('#celebrationCloseBtn')) { document.getElementById('celebration').classList.remove('show'); }
+});
+
+document.getElementById('pslUpgradeBtn').addEventListener('pointerdown', () => {
+    if (state.coins >= 50000) {
+        state.coins -= 50000;
+        addPslXP(5000);
+        showToast('🧬 PSL UPGRADE GEKAUFT! +5.000 XP', 'gold');
+        screenFlash(true);
+        renderCharacter();
+    }
 });
 
 document.getElementById('adminBtn').addEventListener('pointerdown', () => {
