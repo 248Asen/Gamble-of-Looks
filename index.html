@@ -69,6 +69,7 @@
   .roulette-strip { display:flex; gap:10px; height:100%; padding:15px 0; will-change:transform; }
   .strip-item { flex: 0 0 140px; height: 160px; background: rgba(255,255,255,0.04); border: 2px solid var(--rc, #666); border-radius: 10px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; padding: 10px; text-align: center; }
   .strip-item.luck-slot { background: linear-gradient(135deg, rgba(34,197,94,0.3), rgba(34,197,94,0.1)); border-color: #22c55e; animation: mysteryPulse 1s infinite; }
+  .strip-item.coin-slot { background: linear-gradient(135deg, rgba(245,158,11,0.3), rgba(245,158,11,0.1)); border-color: #fbbf24; }
   .strip-item.mystery-slot { background: linear-gradient(135deg, rgba(168,85,247,0.25), rgba(168,85,247,0.05)); border-color: #a855f7; animation: mysteryPulse 1s infinite; }
   @keyframes mysteryPulse { 0%,100% { box-shadow: 0 0 10px rgba(168,85,247,0.3); } 50% { box-shadow: 0 0 30px rgba(168,85,247,0.8); } }
   .strip-item-emoji { font-size: 1.8rem; }
@@ -134,6 +135,27 @@
   .upgrade-box { background: rgba(255,255,255,0.05); border: 1px solid #fbbf24; border-radius: 12px; padding: 16px; text-align: center; margin-bottom: 24px; }
   .upgrade-btn { width: 100%; padding: 14px; border: none; border-radius: 8px; background: linear-gradient(135deg, #fbbf24, #d97706); color: #1a1a2e; font-weight: bold; font-size: 1.1rem; margin-top: 10px; box-shadow: 0 0 20px rgba(245,158,11,0.3); }
   .upgrade-btn:disabled { background: rgba(255,255,255,0.1); color: #6b7280; box-shadow: none; }
+
+  /* --- LOOKSMAXXER SLOTS --- */
+  .looksmaxxer-section { background: rgba(255,255,255,0.03); border: 2px solid #3b82f6; border-radius: 16px; padding: 16px; margin-bottom: 24px; }
+  .looksmaxxer-slots { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+  .lm-slot { flex: 1; min-width: 100px; max-width: 150px; background: rgba(0,0,0,0.5); border: 2px dashed rgba(255,255,255,0.2); border-radius: 10px; padding: 10px; text-align: center; cursor: pointer; transition: all 0.2s; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-height: 80px; }
+  .lm-slot.filled { border-style: solid; background: rgba(59,130,246,0.1); }
+  .lm-slot:hover { border-color: #3b82f6; }
+  .lm-emoji { font-size: 1.5rem; }
+  .lm-name { font-size: 0.75rem; font-weight: bold; color: #e5e7eb; }
+  .lm-buff { font-size: 0.6rem; color: #4ade80; font-weight: bold; }
+
+  /* Modal für Looksmaxxer Auswahl */
+  .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.8); z-index: 3000; display: none; align-items: center; justify-content: center; padding: 20px; backdrop-filter: blur(4px); }
+  .modal-overlay.show { display: flex; }
+  .modal-content { background: #1f2937; border: 2px solid #3b82f6; border-radius: 16px; width: 100%; max-width: 500px; padding: 20px; max-height: 80vh; overflow-y: auto; }
+  .modal-title { font-size: 1.2rem; font-weight: bold; margin-bottom: 16px; color: #93c5fd; text-align: center; }
+  .modal-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); gap: 10px; }
+  .modal-item { background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); border-radius: 8px; padding: 10px; text-align: center; cursor: pointer; transition: all 0.2s; }
+  .modal-item:hover { border-color: #3b82f6; background: rgba(59,130,246,0.1); }
+  .modal-item.equipped { border-color: #22c55e; background: rgba(34,197,94,0.1); }
+  .modal-close { width: 100%; padding: 12px; margin-top: 16px; border: none; border-radius: 8px; background: #ef4444; color: #fff; font-weight: bold; cursor: pointer; }
 
   .best-draw { background: linear-gradient(135deg, var(--c, #6b7280) 22, #0f0f1e); border: 1px solid var(--c, #374151); border-radius: 14px; padding: 20px; margin-bottom: 24px; }
   .best-draw.legendary { box-shadow: 0 0 30px rgba(245,158,11,0.25); }
@@ -292,6 +314,15 @@
 <div class="flash-overlay" id="flash"></div>
 <div class="toast" id="toast"></div>
 
+<!-- MODAL FÜR LOOKSMAXXER AUSWAHL -->
+<div class="modal-overlay" id="lmModal">
+  <div class="modal-content">
+    <div class="modal-title" id="lmModalTitle">Looksmaxxer ausrüsten</div>
+    <div class="modal-grid" id="lmModalGrid"></div>
+    <button class="modal-close" id="lmModalClose">Schließen</button>
+  </div>
+</div>
+
 <div class="celebration" id="celebration">
   <div class="celebration-inner" id="celebrationInner">
     <div class="celebration-title">Rang aufgestiegen!</div>
@@ -381,11 +412,18 @@
 
   <!-- CHARAKTER TAB -->
   <section class="tab-content" data-content="charakter">
-    <!-- NEU: VISUELLER CHARAKTER & UPGRADE -->
     <div class="avatar-container">
       <div class="avatar-face" id="avatarFace">🗿</div>
       <div class="avatar-title" id="avatarTitle">Dein Look</div>
       <div class="avatar-sub" id="avatarSub">Ziehe Features, um dein Aussehen zu verbessern.</div>
+    </div>
+
+    <!-- NEU: LOOKSMAXXER SLOTS -->
+    <div class="looksmaxxer-section">
+      <h2 class="section-title" style="justify-content:center; margin-bottom:16px;">🌟 Looksmaxxer Slots (Max. 3)</h2>
+      <div class="looksmaxxer-slots" id="looksmaxxerSlots">
+        <!-- Wird per JS generiert -->
+      </div>
     </div>
 
     <div class="upgrade-box">
@@ -393,7 +431,6 @@
       <div style="font-size:0.85rem; color:#9ca3af; margin-bottom:12px;">Kaufe dir +5.000 PSL XP für 50.000 Coins!</div>
       <button class="upgrade-btn" id="pslUpgradeBtn">Upgrade Kaufen (50.000 🪙)</button>
     </div>
-    <!-- ENDE NEU -->
 
     <div class="best-draw" id="bestDraw"></div>
     <h2 class="section-title">👤 Dein aktueller Look <span class="count" id="charCount"></span></h2>
@@ -427,7 +464,7 @@
 </div>
 
 <script>
-const SAVE_KEY = 'looksmaxxing_save_v6';
+const SAVE_KEY = 'looksmaxxing_save_v7';
 
 const RAR_COLOR = { common:'#9ca3af', uncommon:'#22c55e', rare:'#3b82f6', epic:'#a855f7', legendary:'#f59e0b' };
 const RAR_NAME = { common:'Common', uncommon:'Uncommon', rare:'Rare', epic:'Epic', legendary:'Legendary ✨' };
@@ -443,8 +480,13 @@ const LUCKY_WEIGHTS = [20, 18, 15, 12, 10, 8, 6, 4, 3, 2, 1, 0.5, 0.3, 0.15, 0.0
 const LUCKY_PENALTY = 100;
 const LUCK_MULTIPLIER_CHANCE = 0.20;
 const LUCK_VALUES = [2, 3, 5, 8, 10, 20];
+const COIN_DROP_CHANCE = 0.15;
 
-// 41 Kategorien x 5 Tiers = 205 Items (Looksmaxxer hinzugefügt)
+const COIN_VALUES = {
+    free: [50, 150], bronze: [100, 300], silber: [300, 800], gold: [800, 2000], diamond: [2000, 5000], true: [5000, 15000]
+};
+
+// 41 Kategorien x 5 Tiers = 205 Items
 const CAT = {
   groesse: { n:'Körpergröße', e:'📏', t:['1,72 m','1,78 m','1,84 m','1,88 m','1,95 m'] },
   augenfarbe: { n:'Augenfarbe', e:'👁️', t:['Braun','Haselnuss','Grün','Eisblau','Stechend Blau'] },
@@ -552,7 +594,7 @@ const ACHIEVEMENTS = [
 ];
 
 function freshState() {
-  return { coins: 1000, inventory: [], nextId: 1, collection: {}, bestDraw: null, rebirths: 0, pslXP: 0, lastKnownTier: 0, lastMinigame: 0, lastCoinMinigame: 0, achievements: {}, stats: { totalDraws:0, firstLegendary:false, firstMystery:false, legendaryCount:0 } };
+  return { coins: 1000, inventory: [], nextId: 1, collection: {}, bestDraw: null, rebirths: 0, pslXP: 0, lastKnownTier: 0, lastMinigame: 0, lastCoinMinigame: 0, achievements: {}, equippedLooksmaxxer: [], stats: { totalDraws:0, firstLegendary:false, firstMystery:false, legendaryCount:0 } };
 }
 
 function saveState() {
@@ -574,6 +616,7 @@ function loadState() {
     merged.pslXP = Number(merged.pslXP) || 0;
     merged.rebirths = Number(merged.rebirths) || 0;
     merged.nextId = Number(merged.nextId) || 1;
+    merged.equippedLooksmaxxer = Array.isArray(saved.equippedLooksmaxxer) ? saved.equippedLooksmaxxer : [];
     return merged;
   } catch (e) { return freshState(); }
 }
@@ -583,6 +626,7 @@ let isSpinning = false;
 let isLuckySpinning = false;
 let activeCaseType = null;
 let accumulatedLuck = 0;
+let activeSlotIndex = -1;
 
 let mewingState = { active:false, pos:0, dir:1, interval:null };
 let jawlineState = { active:false, count:0, startTime:0 };
@@ -605,7 +649,18 @@ function rollRarityWeighted(weights) {
   for (const [rarity, weight] of Object.entries(weights)) { r -= weight; if (r <= 0) return rarity; }
   return 'common';
 }
-function getLuck() { return 1 + state.rebirths; }
+function getLuck() { 
+  let baseLuck = 1 + state.rebirths;
+  // Hullo & Zeta Buffs
+  state.equippedLooksmaxxer.forEach(id => {
+      const item = state.inventory.find(i => i.id === id);
+      if (item) {
+          if (item.rarity === 'rare') baseLuck += 1.5; // Hullo
+          if (item.rarity === 'uncommon') baseLuck += 1; // Zeta
+      }
+  });
+  return Math.floor(baseLuck);
+}
 function rollRarityWithLuck(caseType, extraLuck) {
   const luck = getLuck() + extraLuck;
   let best = null;
@@ -617,6 +672,11 @@ function makeItem(rarity, catKey, isMystery=false) {
   return { category: catKey, categoryName: cat.n, emoji: isMystery ? '🎁' : cat.e, rarity, name: cat.t[RAR_ORDER[rarity]], isMystery };
 }
 function rollItem(caseType, extraLuck=0) {
+  if (Math.random() < COIN_DROP_CHANCE) {
+    const minMax = COIN_VALUES[caseType] || [50, 200];
+    const amt = Math.floor(Math.random() * (minMax[1] - minMax[0] + 1)) + minMax[0];
+    return { isCoinDrop: true, amount: amt };
+  }
   if (Math.random() < MYSTERY_CHANCE) {
     const rarity = rollRarityWeighted(MYSTERY_WEIGHTS);
     const catKey = CAT_KEYS[Math.floor(Math.random() * CAT_KEYS.length)];
@@ -628,23 +688,50 @@ function rollItem(caseType, extraLuck=0) {
 }
 function getEquipped() {
   const eq = {};
-  for (const item of state.inventory) { const cur = eq[item.category]; if (!cur || RAR_ORDER[item.rarity] > RAR_ORDER[cur.rarity]) eq[item.category] = item; }
+  for (const item of state.inventory) { 
+    if (item.category === 'looksmaxxer') continue;
+    const cur = eq[item.category]; 
+    if (!cur || RAR_ORDER[item.rarity] > RAR_ORDER[cur.rarity]) eq[item.category] = item; 
+  }
   return eq;
 }
 function countSeen() { let c = 0; for (const k of CAT_KEYS) c += Object.keys(state.collection[k] || {}).length; return c; }
 function canPrestige() { return countSeen() >= TOTAL_ITEMS; }
-function getSellPrice(item) { const base = SELL_VALUES[item.rarity]; const bonusPct = getPslTier().sell; return base + Math.floor(base * bonusPct / 100); }
+function getSellPrice(item) { 
+  let base = SELL_VALUES[item.rarity]; 
+  const bonusPct = getPslTier().sell; 
+  base = base + Math.floor(base * bonusPct / 100); 
+  
+  // Clavicular Buff
+  state.equippedLooksmaxxer.forEach(id => {
+      const lm = state.inventory.find(i => i.id === id);
+      if (lm && lm.rarity === 'epic') base = Math.floor(base * 1.25);
+  });
+  return base;
+}
 function getPslTierIndex() { let idx = 0; for (let i = 0; i < PSL_TIERS.length; i++) { if (state.pslXP >= PSL_TIERS[i].xp) idx = i; } return idx; }
 function getPslTier() { return PSL_TIERS[getPslTierIndex()]; }
 function getNextPslTier() { const idx = getPslTierIndex(); return idx < PSL_TIERS.length - 1 ? PSL_TIERS[idx + 1] : null; }
 
 function addPslXP(amount, x, y) {
+  // Marlon Buff
+  state.equippedLooksmaxxer.forEach(id => {
+      const lm = state.inventory.find(i => i.id === id);
+      if (lm && lm.rarity === 'legendary') amount = Math.floor(amount * 1.5);
+  });
+
   const before = getPslTierIndex(); state.pslXP += amount; const after = getPslTierIndex();
   if (after > before) { state.lastKnownTier = after; setTimeout(() => showRankUp(after), 400); }
   if (x !== undefined) showXpFloat(amount, x, y, false);
   renderPslTab(); renderHeaderStats(); saveState(); checkAchievements();
 }
 function addCoins(amount, x, y) {
+  // Vmogsu Buff
+  state.equippedLooksmaxxer.forEach(id => {
+      const lm = state.inventory.find(i => i.id === id);
+      if (lm && lm.rarity === 'common') amount = Math.floor(amount * 1.1);
+  });
+
   state.coins += amount;
   if (x !== undefined) showXpFloat(amount, x, y, true);
   renderHeaderStats(); saveState(); flashCoins();
@@ -1062,17 +1149,18 @@ function renderCharacter(highlightCat=null) {
   // Avatar Update
   const faceEq = equipped['jawline'] || equipped['augenform'] || equipped['gesicht'] || equipped['gesichtsform'];
   const bodyEq = equipped['statur'] || equipped['muskelmasse'] || equipped['koerperfett'];
-  const looksmaxxerEq = equipped['looksmaxxer'];
+  const lmEqs = state.equippedLooksmaxxer.map(id => state.inventory.find(i => i.id === id)).filter(Boolean);
   
   let faceEmoji = '🗿';
   let title = 'Durchschnitts Typ';
   
-  if (looksmaxxerEq) {
-      if (looksmaxxerEq.rarity === 'legendary') { faceEmoji = '👑'; title = 'Marlon (God Tier Aura)'; }
-      else if (looksmaxxerEq.rarity === 'epic') { faceEmoji = '🔥'; title = 'Clavicular (Elite Look)'; }
-      else if (looksmaxxerEq.rarity === 'rare') { faceEmoji = '😎'; title = 'Hullo (Stylisch)'; }
-      else if (looksmaxxerEq.rarity === 'uncommon') { faceEmoji = '✨'; title = 'Zeta (Aufsteiger)'; }
-      else if (looksmaxxerEq.rarity === 'common') { faceEmoji = '🙂'; title = 'Vmogsu (Normie)'; }
+  if (lmEqs.length > 0) {
+      const bestLm = lmEqs.sort((a,b) => RAR_ORDER[b.rarity] - RAR_ORDER[a.rarity])[0];
+      if (bestLm.rarity === 'legendary') { faceEmoji = '👑'; title = 'Marlon (God Tier Aura)'; }
+      else if (bestLm.rarity === 'epic') { faceEmoji = '🔥'; title = 'Clavicular (Elite Look)'; }
+      else if (bestLm.rarity === 'rare') { faceEmoji = '😎'; title = 'Hullo (Stylisch)'; }
+      else if (bestLm.rarity === 'uncommon') { faceEmoji = '✨'; title = 'Zeta (Aufsteiger)'; }
+      else if (bestLm.rarity === 'common') { faceEmoji = '🙂'; title = 'Vmogsu (Normie)'; }
   } else if (faceEq && faceEq.rarity === 'legendary') {
       faceEmoji = '🧬';
       title = 'True Adam Model';
@@ -1088,19 +1176,58 @@ function renderCharacter(highlightCat=null) {
   if (equipped['groesse']) subText += `📏 ${equipped['groesse'].name} | `;
   if (equipped['jawline']) subText += `🗿 ${equipped['jawline'].name} | `;
   if (equipped['augenfarbe']) subText += `👁️ ${equipped['augenfarbe'].name}`;
-  if (looksmaxxerEq) {
-      subText += `<br><br><span style="color:#fbbf24">⭐ Looksmaxxer Buff: ${looksmaxxerEq.name}</span>`;
+  
+  if (lmEqs.length > 0) {
+      subText += `<br><br><span style="color:#fbbf24">⭐ Aktive Looksmaxxer Buffs:</span><br>`;
+      lmEqs.forEach(lm => {
+          let buffText = '';
+          if (lm.rarity === 'legendary') buffText = '+50% XP';
+          if (lm.rarity === 'epic') buffText = '+25% Sell';
+          if (lm.rarity === 'rare') buffText = '+1.5x Luck';
+          if (lm.rarity === 'uncommon') buffText = '+1x Luck';
+          if (lm.rarity === 'common') buffText = '+10% Coins';
+          subText += `<span style="font-size:0.8rem">${lm.name.split(' ')[0]} (${buffText})</span><br>`;
+      });
   }
   document.getElementById('avatarSub').innerHTML = subText || 'Ziehe Features, um dein Aussehen zu verbessern.';
 
+  // Looksmaxxer Slots rendern
+  const slotsContainer = document.getElementById('looksmaxxerSlots');
+  let slotsHtml = '';
+  for (let i = 0; i < 3; i++) {
+      const lmId = state.equippedLooksmaxxer[i];
+      if (lmId) {
+          const lm = state.inventory.find(item => item.id === lmId);
+          if (lm) {
+              let buffText = '';
+              if (lm.rarity === 'legendary') buffText = '+50% XP';
+              if (lm.rarity === 'epic') buffText = '+25% Sell';
+              if (lm.rarity === 'rare') buffText = '+1.5x Luck';
+              if (lm.rarity === 'uncommon') buffText = '+1x Luck';
+              if (lm.rarity === 'common') buffText = '+10% Coins';
+              slotsHtml += `<div class="lm-slot filled" style="border-color:${RAR_COLOR[lm.rarity]}" onclick="openLmModal(${i})">
+                  <div class="lm-emoji">${lm.emoji}</div>
+                  <div class="lm-name">${lm.name.split(' ')[0]}</div>
+                  <div class="lm-buff">${buffText}</div>
+              </div>`;
+              continue;
+          }
+      }
+      slotsHtml += `<div class="lm-slot" onclick="openLmModal(${i})">
+          <div class="lm-emoji" style="opacity:0.3">➕</div>
+          <div class="lm-name" style="color:#6b7280">Leer</div>
+      </div>`;
+  }
+  slotsContainer.innerHTML = slotsHtml;
+
   // Grid Update
-  document.getElementById('charGrid').innerHTML = CAT_KEYS.map(k => {
+  document.getElementById('charGrid').innerHTML = CAT_KEYS.filter(k => k !== 'looksmaxxer').map(k => {
     const cat = CAT[k]; const eq = equipped[k]; if (eq) filled++;
     const color = eq ? RAR_COLOR[eq.rarity] : 'rgba(255,255,255,0.1)'; const tint = eq ? `${RAR_COLOR[eq.rarity]}15` : 'transparent';
     const upgraded = highlightCat === k ? ' just-upgraded' : '';
     return `<div class="char-card ${eq?'filled':'empty'}${upgraded}" style="--c:${color};--c-tint:${tint}"><div class="char-head"><span class="char-emoji">${cat.e}</span><span class="char-cat">${cat.n}</span></div><div class="char-val">${eq ? eq.name : '—'}</div>${eq ? `<div class="char-rar">${RAR_NAME[eq.rarity]}</div>` : ''}</div>`;
   }).join('');
-  document.getElementById('charCount').textContent = `(${filled}/${CAT_KEYS.length})`;
+  document.getElementById('charCount').textContent = `(${filled}/${CAT_KEYS.length - 1})`;
 
   // Upgrade Button Check
   const upBtn = document.getElementById('pslUpgradeBtn');
@@ -1111,6 +1238,58 @@ function renderCharacter(highlightCat=null) {
       upBtn.disabled = true;
       upBtn.textContent = `Zu wenig Coins (${state.coins.toLocaleString('de-DE')}/50.000)`;
   }
+}
+
+function openLmModal(slotIndex) {
+    activeSlotIndex = slotIndex;
+    const grid = document.getElementById('lmModalGrid');
+    const availableLms = state.inventory.filter(item => item.category === 'looksmaxxer');
+    
+    // Entferne Duplikate für die Anzeige (jeder Looksmaxxer nur 1x auswählbar)
+    const uniqueLms = [];
+    const seenRarities = new Set();
+    availableLms.forEach(lm => {
+        if (!seenRarities.has(lm.rarity)) {
+            uniqueLms.push(lm);
+            seenRarities.add(lm.rarity);
+        }
+    });
+
+    if (uniqueLms.length === 0) {
+        grid.innerHTML = `<div style="grid-column:1/-1;text-align:center;color:#9ca3af;padding:20px;">Du hast noch keine Looksmaxxer gezogen!</div>`;
+    } else {
+        grid.innerHTML = uniqueLms.map(lm => {
+            const isEquipped = state.equippedLooksmaxxer.includes(lm.id);
+            let buffText = '';
+            if (lm.rarity === 'legendary') buffText = '+50% XP';
+            if (lm.rarity === 'epic') buffText = '+25% Sell';
+            if (lm.rarity === 'rare') buffText = '+1.5x Luck';
+            if (lm.rarity === 'uncommon') buffText = '+1x Luck';
+            if (lm.rarity === 'common') buffText = '+10% Coins';
+
+            return `<div class="modal-item ${isEquipped ? 'equipped' : ''}" onclick="selectLooksmaxxer(${lm.id})">
+                <div style="font-size:1.5rem">${lm.emoji}</div>
+                <div style="font-size:0.8rem;font-weight:bold">${lm.name.split(' ')[0]}</div>
+                <div style="font-size:0.65rem;color:#4ade80">${buffText}</div>
+                ${isEquipped ? '<div style="font-size:0.6rem;color:#22c55e;margin-top:4px;">AUSGERÜSTET</div>' : ''}
+            </div>`;
+        }).join('');
+    }
+    document.getElementById('lmModal').classList.add('show');
+}
+
+function selectLooksmaxxer(id) {
+    if (activeSlotIndex === -1) return;
+    if (state.equippedLooksmaxxer.includes(id)) {
+        // Wenn er schon in einem anderen Slot ist, entferne ihn dort
+        state.equippedLooksmaxxer = state.equippedLooksmaxxer.filter(lmId => lmId !== id);
+    }
+    state.equippedLooksmaxxer[activeSlotIndex] = id;
+    state.equippedLooksmaxxer = state.equippedLooksmaxxer.filter(Boolean); // Entferne leere Slots
+    document.getElementById('lmModal').classList.remove('show');
+    renderCharacter();
+    saveState();
+    showToast('Looksmaxxer ausgerüstet!', 'good');
 }
 
 function renderBestDraw() {
@@ -1278,6 +1457,7 @@ function buildStrip(caseType, winner, winnerIdx) {
 function renderStrip(items) {
   document.getElementById('strip').innerHTML = items.map(item => {
     if (item.isLuck) return `<div class="strip-item luck-slot" style="--rc:#22c55e"><div class="strip-item-emoji">🍀</div><div class="strip-item-cat">LUCK</div><div class="strip-item-name">${item.mult}x LUCK</div><div class="strip-item-rar" style="color:#22c55e">MULTIPLIER</div></div>`;
+    if (item.isCoinDrop) return `<div class="strip-item coin-slot" style="--rc:#fbbf24"><div class="strip-item-emoji">💰</div><div class="strip-item-cat">COINS</div><div class="strip-item-name">${item.amount} 🪙</div><div class="strip-item-rar" style="color:#fbbf24">DROP</div></div>`;
     if (item.isMystery) return `<div class="strip-item mystery-slot" style="--rc:#a855f7"><div class="strip-item-emoji">🎁</div><div class="strip-item-cat">Mystery</div><div class="strip-item-name">???</div><div class="strip-item-rar" style="color:#a855f7">???</div></div>`;
     return `<div class="strip-item" style="--rc:${RAR_COLOR[item.rarity]}"><div class="strip-item-emoji">${item.emoji}</div><div class="strip-item-cat">${item.categoryName}</div><div class="strip-item-name">${item.name}</div><div class="strip-item-rar">${item.rarity}</div></div>`;
   }).join('');
@@ -1312,7 +1492,7 @@ async function openCase(caseType) {
 }
 
 async function executeSpinSequence() {
-  const isLuckRoll = Math.random() < LUCK_MULTIPLIER_CHANCE;
+  const isLuckRoll = activeCaseType !== 'true' && Math.random() < LUCK_MULTIPLIER_CHANCE;
   
   if (isLuckRoll) {
     const mult = LUCK_VALUES[Math.floor(Math.random() * LUCK_VALUES.length)];
@@ -1381,28 +1561,39 @@ async function executeSpinSequence() {
 }
 
 function processItemResult(winner) {
+  if (winner.isCoinDrop) {
+      addCoins(winner.amount);
+      showToast(`💰 ${winner.amount} Coins gezogen!`, 'gold');
+      const panel = document.getElementById('resultPanel');
+      panel.className = 'result-panel show';
+      panel.style.background = `linear-gradient(135deg, #fbbf2422, #fbbf2411)`; panel.style.borderColor = '#fbbf24'; panel.style.color = '#fbbf24';
+      panel.innerHTML = `<div class="result-emoji">💰</div><div class="result-name" style="color:#fbbf24">${winner.amount} Coins</div><div class="result-rarity" style="color:#fbbf24">COIN DROP</div>`;
+      isSpinning = false;
+      document.querySelectorAll('.open-btn, .free-open-btn').forEach(b => b.disabled = false);
+      return;
+  }
+
   const isDuplicate = !!state.collection[winner.category]?.[winner.rarity];
   
-  // NEU: True Chest Duplikat Logik
   if (activeCaseType === 'true' && isDuplicate) {
-      // Zeige Lösch-Nachricht, ohne es ins Inventar zu legen
+      const sellPrice = getSellPrice(winner);
+      state.coins += sellPrice;
       const panel = document.getElementById('resultPanel');
       const color = RAR_COLOR[winner.rarity];
       panel.className = 'result-panel show';
       panel.style.background = `linear-gradient(135deg, ${color}22, ${color}11)`; panel.style.borderColor = color; panel.style.color = color;
-      panel.innerHTML = `<div class="result-emoji">💥</div><div class="result-name" style="color:#ef4444">Duplikat!</div><div class="result-rarity" style="color:#9ca3af">Wurde gelöscht</div>`;
+      panel.innerHTML = `<div class="result-emoji">💥</div><div class="result-name" style="color:#ef4444">Duplikat!</div><div class="result-rarity" style="color:#fbbf24">+${sellPrice} 🪙 (Gelöscht)</div>`;
       
-      showToast(`💥 Duplikat aus True Chest gelöscht!`, 'bad');
+      showToast(`💥 Duplikat aus True Chest gelöscht! +${sellPrice} Coins`, 'bad');
       screenFlash(true);
       
-      // Keine Coins, kein Inventar. Nur XP.
       let xp = DRAW_XP[winner.rarity];
       const badgeRect = document.getElementById('pslBadge').getBoundingClientRect();
       addPslXP(xp, badgeRect.left + badgeRect.width/2 - 30, badgeRect.top + badgeRect.height/2);
       
       isSpinning = false;
       document.querySelectorAll('.open-btn, .free-open-btn').forEach(b => b.disabled = false);
-      return; // Wichtig: Hier abbrechen!
+      return;
   }
 
   if (!state.collection[winner.category]) state.collection[winner.category] = {}; 
@@ -1434,12 +1625,6 @@ function processItemResult(winner) {
   let xp = DRAW_XP[winner.rarity]; 
   if (winner.isMystery) xp *= 2;
   if (accumulatedLuck > 0) xp += (accumulatedLuck * 5);
-  
-  // Looksmaxxer Buffs anwenden
-  const lookEq = equippedBefore['looksmaxxer'];
-  if (lookEq) {
-      if (lookEq.rarity === 'legendary') xp *= 1.5; // Marlon: +50% XP
-  }
 
   const badgeRect = document.getElementById('pslBadge').getBoundingClientRect();
   addPslXP(Math.floor(xp), badgeRect.left + badgeRect.width/2 - 30, badgeRect.top + badgeRect.height/2);
@@ -1498,6 +1683,9 @@ function sellItem(id) {
   state.inventory.splice(idx, 1); 
   state.coins += price;
   
+  // Wenn ausgerüsteter Looksmaxxer verkauft wird, aus Slots entfernen
+  state.equippedLooksmaxxer = state.equippedLooksmaxxer.filter(lmId => lmId !== item.id);
+
   if (!item.isDuplicate) {
       state.pslXP = Math.max(0, state.pslXP - DRAW_XP[item.rarity]);
       showToast(`📉 ${item.name} verkauft. PSL XP gesunken!`, 'bad');
@@ -1517,6 +1705,7 @@ function doPrestige() {
   state.inventory = []; 
   state.collection = {}; 
   state.rebirths = newLevel;
+  state.equippedLooksmaxxer = [];
   
   hideResult(); document.getElementById('placeholder').classList.remove('hidden'); document.getElementById('strip').innerHTML = '';
   updateAll(); saveState(); screenFlash(true);
@@ -1547,6 +1736,10 @@ function activateAdminCode() {
   state.bestDraw.id = state.nextId++;
   ACHIEVEMENTS.forEach(ach => state.achievements[ach.id] = true);
 
+  // Setze die besten Looksmaxxer in die Slots
+  const bestLms = state.inventory.filter(i => i.category === 'looksmaxxer').slice(0, 3).map(i => i.id);
+  state.equippedLooksmaxxer = bestLms;
+
   updateAll();
   saveState();
   
@@ -1567,6 +1760,10 @@ document.addEventListener('pointerdown', (e) => {
   if (sb && sb.dataset.id) { sellItem(sb.dataset.id); return; }
   
   if (e.target.closest('#celebrationCloseBtn')) { document.getElementById('celebration').classList.remove('show'); }
+});
+
+document.getElementById('lmModalClose').addEventListener('pointerdown', () => {
+    document.getElementById('lmModal').classList.remove('show');
 });
 
 document.getElementById('pslUpgradeBtn').addEventListener('pointerdown', () => {
